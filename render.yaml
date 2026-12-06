@@ -1,0 +1,64 @@
+# Render Blueprint — https://render.com/docs/blueprint-spec
+#
+# Deploys the Destinyschools Result Management System on Render's free plan
+# (no credit card required). The database is external: point DB_* at any
+# MySQL 8-compatible host (e.g. a free managed MySQL).
+#
+# Values marked `sync: false` are secrets you enter once in the Render
+# dashboard; they are not stored in this file.
+services:
+  - type: web
+    name: destinyschools
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: free
+    region: oregon
+    branch: main
+    autoDeploy: true
+    healthCheckPath: /up
+    envVars:
+      - key: APP_NAME
+        value: Destinyschools
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_TIMEZONE
+        value: UTC
+      - key: APP_URL
+        sync: false          # https://<your-service>.onrender.com
+      - key: APP_KEY
+        sync: false          # php artisan key:generate --show  →  base64:...
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: LOG_LEVEL
+        value: info
+      - key: DB_CONNECTION
+        value: mysql
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "3306"
+      - key: DB_DATABASE
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: MYSQL_ATTR_SSL_CA
+        sync: false          # only if your MySQL provider requires TLS
+      - key: SESSION_DRIVER
+        value: database
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: sync          # no background worker on the free plan
+      - key: FILESYSTEM_DISK
+        value: public
+      - key: ADMIN_NAME
+        value: Administrator
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false

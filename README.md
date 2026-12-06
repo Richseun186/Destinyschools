@@ -136,6 +136,32 @@ php artisan test
 
 ## Deployment
 
+The container image is defined by [`Dockerfile`](Dockerfile): a Node stage builds the
+Vite assets, then the application runs on Apache + PHP 8.3 with `DocumentRoot` set to
+`public/`. [`docker/start.sh`](docker/start.sh) binds Apache to `$PORT`, runs migrations,
+seeds the reference data and warms the caches on boot.
+
+### Option A — Render (free, no card)
+
+1. Push the repository to GitHub, then in the Render dashboard choose **New → Blueprint**
+   and select the repo. Render reads [`render.yaml`](render.yaml).
+2. Create a free **MySQL 8** database with any provider and note its host, port, database,
+   username and password. If the provider requires TLS, also set `MYSQL_ATTR_SSL_CA` to
+   the local path of the provider's CA certificate.
+3. Fill the `sync: false` secrets when prompted: `APP_URL`, `APP_KEY`, the `DB_*` values
+   and `ADMIN_EMAIL` / `ADMIN_PASSWORD`. Generate the key locally with
+   `php artisan key:generate --show` and paste the resulting `base64:...` value into
+   `APP_KEY` (keep it fixed — changing it invalidates sessions).
+4. Deploy. On first boot the container migrates and runs `ProductionSeeder` (reference
+   data + one administrator, no demo data).
+
+> The free instance **sleeps after ~15 minutes** of inactivity (the next request takes a
+> few seconds to wake) and has **no background worker**, so `QUEUE_CONNECTION=sync` is set
+> in `render.yaml`. The container filesystem is ephemeral; a redeploy rebuilds from the
+> image.
+
+### Option B — Laravel Cloud
+
 Production runs on [Laravel Cloud](https://cloud.laravel.com) with an attached
 **Laravel MySQL** database, an **object-storage bucket** as the default disk, and a
 **worker** running `php artisan queue:work`.
@@ -154,13 +180,11 @@ Production runs on [Laravel Cloud](https://cloud.laravel.com) with an attached
    Set `ADMIN_EMAIL` / `ADMIN_PASSWORD` to choose the admin credentials; if
    `ADMIN_PASSWORD` is omitted a random password is generated and printed to the log.
 
-Environment variables to set: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`,
-`SESSION_DRIVER=database`, `CACHE_STORE=database`, `QUEUE_CONNECTION=database`,
-`SESSION_SECURE_COOKIE=true`.
-
-The environment filesystem is ephemeral, so uploads (the school logo) use the **default**
-disk — locally the `public` disk, on Cloud the attached bucket — and the report card
-embeds the logo as a data URI. Do **not** run `storage:link` during deployment.
+**Both options** use the same base variables: `APP_ENV=production`, `APP_DEBUG=false`,
+`APP_URL`, `SESSION_DRIVER=database`, `CACHE_STORE=database`. Uploads (the school logo)
+are written to the **default** disk — the `public` disk locally and on Render, an
+object-storage bucket on Laravel Cloud — and the report card embeds the logo as a data
+URI, so PDFs render regardless of the disk.
 
 ## Project Structure
 
@@ -181,6 +205,9 @@ database/
 resources/views/        Blade UI (role-based layouts and components)
 tests/                  Pest feature & unit tests
 docs/ERD.md             Entity relationship diagram
+Dockerfile              Container image (Apache + PHP 8.3)
+docker/                 Apache vhost, php.ini and container start script
+render.yaml             Render Blueprint (free-plan deployment)
 ```
 
 ## License
