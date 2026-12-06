@@ -39,15 +39,15 @@ services:
       - key: DB_HOST
         sync: false
       - key: DB_PORT
-        value: "3306"
+        sync: false          # Aiven uses a non-standard port (e.g. 20903)
       - key: DB_DATABASE
         sync: false
       - key: DB_USERNAME
         sync: false
       - key: DB_PASSWORD
         sync: false
-      - key: MYSQL_ATTR_SSL_CA
-        sync: false          # only if your MySQL provider requires TLS
+      - key: MYSQL_SSL_CA_PEM
+        sync: false          # paste the provider's CA certificate (PEM); blank if not required
       - key: SESSION_DRIVER
         value: database
       - key: CACHE_STORE

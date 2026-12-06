@@ -145,13 +145,17 @@ seeds the reference data and warms the caches on boot.
 
 1. Push the repository to GitHub, then in the Render dashboard choose **New → Blueprint**
    and select the repo. Render reads [`render.yaml`](render.yaml).
-2. Create a free **MySQL 8** database with any provider and note its host, port, database,
-   username and password. If the provider requires TLS, also set `MYSQL_ATTR_SSL_CA` to
-   the local path of the provider's CA certificate.
-3. Fill the `sync: false` secrets when prompted: `APP_URL`, `APP_KEY`, the `DB_*` values
-   and `ADMIN_EMAIL` / `ADMIN_PASSWORD`. Generate the key locally with
-   `php artisan key:generate --show` and paste the resulting `base64:...` value into
-   `APP_KEY` (keep it fixed — changing it invalidates sessions).
+2. Create the database — a free, no-card, persistent option is
+   [Aiven free MySQL](https://aiven.io) (real managed MySQL 8). Note the **host, port,
+   database, user and password**, and download the project's **CA certificate** (`ca.pem`).
+3. Fill the `sync: false` secrets when prompted:
+   - `APP_URL` — `https://<your-service>.onrender.com`
+   - `APP_KEY` — from `php artisan key:generate --show` (paste the `base64:...` value;
+     keep it fixed, as changing it invalidates sessions)
+   - `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` — from step 2
+   - `MYSQL_SSL_CA_PEM` — paste the contents of `ca.pem` (blank if the provider doesn't
+     require TLS); the container writes it to a file and points PDO at it
+   - `ADMIN_EMAIL` / `ADMIN_PASSWORD` — your admin login
 4. Deploy. On first boot the container migrates and runs `ProductionSeeder` (reference
    data + one administrator, no demo data).
 

@@ -19,6 +19,14 @@ mkdir -p \
     storage/logs \
     bootstrap/cache
 
+# Managed MySQL providers (e.g. Aiven, TiDB) require TLS. The CA certificate is
+# supplied as a multi-line secret; write it to a file and let PDO use it via the
+# MYSQL_ATTR_SSL_CA variable that config/database.php reads.
+if [ -n "${MYSQL_SSL_CA_PEM:-}" ]; then
+    printf '%s\n' "$MYSQL_SSL_CA_PEM" > /tmp/mysql-ca.pem
+    export MYSQL_ATTR_SSL_CA=/tmp/mysql-ca.pem
+fi
+
 # Run migrations, retrying briefly while an external database warms up.
 for attempt in $(seq 1 10); do
     if php artisan migrate --force; then
