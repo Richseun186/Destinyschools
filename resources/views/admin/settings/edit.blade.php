@@ -47,7 +47,7 @@
                            class="mt-1 block w-full text-sm text-gray-700 file:me-3 file:rounded-md file:border-0 file:bg-indigo-50 file:px-3 file:py-2 file:text-sm file:font-medium file:text-indigo-700 hover:file:bg-indigo-100" />
                     <x-input-error :messages="$errors->get('logo')" class="mt-2" />
                     @if ($settings->logo_path)
-                        <img src="{{ asset('storage/'.$settings->logo_path) }}" alt="Current logo" class="mt-3 h-16 rounded border border-gray-200 bg-white p-1">
+                        <img src="{{ Illuminate\Support\Facades\Storage::url($settings->logo_path) }}" alt="Current logo" class="mt-3 h-16 rounded border border-gray-200 bg-white p-1">
                     @endif
                 </div>
             </div>

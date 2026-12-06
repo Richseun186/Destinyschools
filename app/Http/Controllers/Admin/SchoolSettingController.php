@@ -31,7 +31,9 @@ class SchoolSettingController extends Controller
         ]);
 
         if ($request->hasFile('logo')) {
-            $data['logo_path'] = $request->file('logo')->store('logos', 'public');
+            // Store on the default disk so it works on ephemeral filesystems
+            // (e.g. Laravel Cloud), where the default disk is object storage.
+            $data['logo_path'] = $request->file('logo')->store('logos');
         }
 
         SchoolSetting::current()->update($data);

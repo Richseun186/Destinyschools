@@ -134,6 +134,34 @@ and authorization.
 php artisan test
 ```
 
+## Deployment
+
+Production runs on [Laravel Cloud](https://cloud.laravel.com) with an attached
+**Laravel MySQL** database, an **object-storage bucket** as the default disk, and a
+**worker** running `php artisan queue:work`.
+
+1. Connect the repository/branch on Laravel Cloud.
+2. Attach a **Laravel MySQL** database, an **object-storage bucket** (default disk) and a
+   **worker** (`php artisan queue:work`). Cloud injects the `DB_*` and S3 credentials.
+3. Build command: `composer install --no-dev && npm ci && npm run build`.
+4. Deploy command: `php artisan migrate --force`.
+5. Seed the reference data and first admin **once** (no demo data):
+
+   ```bash
+   php artisan db:seed --class=ProductionSeeder --force
+   ```
+
+   Set `ADMIN_EMAIL` / `ADMIN_PASSWORD` to choose the admin credentials; if
+   `ADMIN_PASSWORD` is omitted a random password is generated and printed to the log.
+
+Environment variables to set: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`,
+`SESSION_DRIVER=database`, `CACHE_STORE=database`, `QUEUE_CONNECTION=database`,
+`SESSION_SECURE_COOKIE=true`.
+
+The environment filesystem is ephemeral, so uploads (the school logo) use the **default**
+disk — locally the `public` disk, on Cloud the attached bucket — and the report card
+embeds the logo as a data URI. Do **not** run `storage:link` during deployment.
+
 ## Project Structure
 
 ```

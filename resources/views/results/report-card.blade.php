@@ -25,8 +25,21 @@
 </head>
 <body>
     <div class="header">
-        @if ($settings->logo_path)
-            <img src="{{ public_path('storage/'.$settings->logo_path) }}" alt="Logo">
+        @php
+            // Embed the logo as a data URI so DomPDF renders it regardless of the
+            // storage disk (local disk locally, object storage on ephemeral hosts).
+            $logoData = null;
+            if ($settings->logo_path) {
+                $logoDisk = \Illuminate\Support\Facades\Storage::disk(config('filesystems.default'));
+                if ($logoDisk->exists($settings->logo_path)) {
+                    $extension = strtolower(pathinfo($settings->logo_path, PATHINFO_EXTENSION));
+                    $logoData = 'data:image/'.($extension === 'jpg' ? 'jpeg' : $extension)
+                        .';base64,'.base64_encode($logoDisk->get($settings->logo_path));
+                }
+            }
+        @endphp
+        @if ($logoData)
+            <img src="{{ $logoData }}" alt="Logo">
         @endif
         <h1>{{ $settings->name }}</h1>
         @if ($settings->motto)<p>{{ $settings->motto }}</p>@endif
