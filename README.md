@@ -146,17 +146,16 @@ seeds the reference data and warms the caches on boot.
 1. Push the repository to GitHub, then in the Render dashboard choose **New → Blueprint**
    and select the repo. Render reads [`render.yaml`](render.yaml).
 2. Create the database — a free, no-card, no-expiry option is
-   [TiDB Cloud Starter](https://tidbcloud.com) (MySQL-protocol compatible). In the TiDB
-   console, create a database (e.g. `destinyschools`), then open **Connect** to copy the
-   **host**, **port** (`4000`), **user** (it carries an instance prefix, e.g.
-   `xxxxxx.root`) and **password**, and download the **CA certificate** (`ca.pem`).
+   [Neon](https://neon.tech) (managed Postgres). In the Neon console, create a project
+   and copy the **direct (non-pooler) host**, database (`neondb`), user (`neondb_owner`)
+   and password from the connection details. Use the **direct** host, not the `-pooler`
+   one, as connection pooling can interfere with Laravel's prepared statements.
 3. Fill the `sync: false` secrets when prompted:
    - `APP_URL` — `https://<your-service>.onrender.com`
    - `APP_KEY` — from `php artisan key:generate --show` (paste the `base64:...` value;
      keep it fixed, as changing it invalidates sessions)
-   - `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` — from step 2
-   - `MYSQL_SSL_CA_PEM` — paste the contents of `ca.pem` (blank if the provider doesn't
-     require TLS); the container writes it to a file and points PDO at it
+   - `DB_HOST`, `DB_USERNAME`, `DB_PASSWORD` — from step 2 (the port `5432`, database
+     `neondb` and `DB_SSLMODE=require` are preset in `render.yaml`)
    - `ADMIN_EMAIL` / `ADMIN_PASSWORD` — your admin login
 4. Deploy. On first boot the container migrates and runs `ProductionSeeder` (reference
    data + one administrator, no demo data).

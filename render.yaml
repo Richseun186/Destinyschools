@@ -1,8 +1,8 @@
 # Render Blueprint — https://render.com/docs/blueprint-spec
 #
 # Deploys the Destinyschools Result Management System on Render's free plan
-# (no credit card required). The database is external: point DB_* at any
-# MySQL 8-compatible host (e.g. a free managed MySQL).
+# (no credit card required). The database is external: point DB_* at a managed
+# PostgreSQL instance (e.g. a free Neon project).
 #
 # Values marked `sync: false` are secrets you enter once in the Render
 # dashboard; they are not stored in this file.
@@ -35,19 +35,19 @@ services:
       - key: LOG_LEVEL
         value: info
       - key: DB_CONNECTION
-        value: mysql
+        value: pgsql
       - key: DB_HOST
-        sync: false
+        sync: false          # Neon direct host, e.g. ep-xxx.<region>.aws.neon.tech
       - key: DB_PORT
-        sync: false          # TiDB Cloud Starter uses port 4000
+        value: "5432"
       - key: DB_DATABASE
-        sync: false
+        value: neondb
       - key: DB_USERNAME
-        sync: false          # TiDB usernames carry an instance prefix, e.g. xxxxxx.root
+        sync: false          # e.g. neondb_owner
       - key: DB_PASSWORD
         sync: false
-      - key: MYSQL_SSL_CA_PEM
-        sync: false          # paste ca.pem from the TiDB Cloud console (TLS is required)
+      - key: DB_SSLMODE
+        value: require
       - key: SESSION_DRIVER
         value: database
       - key: CACHE_STORE

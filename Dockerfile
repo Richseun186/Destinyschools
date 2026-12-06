@@ -18,13 +18,13 @@ FROM php:8.3-apache
 # System libraries needed by the PHP extensions installed below.
 RUN apt-get update && apt-get install -y --no-install-recommends \
         git unzip libpng-dev libjpeg62-turbo-dev libfreetype6-dev \
-        libzip-dev libicu-dev libonig-dev \
+        libzip-dev libicu-dev libonig-dev libpq-dev \
     && rm -rf /var/lib/apt/lists/*
 
-# PHP extensions used by Laravel, Dompdf, Laravel Excel and the MySQL driver.
+# PHP extensions used by Laravel, Dompdf, Laravel Excel and the Postgres driver.
 RUN docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install -j"$(nproc)" \
-        pdo_mysql mbstring gd zip intl bcmath exif opcache
+        pdo_pgsql mbstring gd zip intl bcmath exif opcache
 
 # Enable the rewrite module Laravel's public/.htaccess relies on, and install
 # our virtual host (DocumentRoot points at /public).
