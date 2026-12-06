@@ -145,9 +145,11 @@ seeds the reference data and warms the caches on boot.
 
 1. Push the repository to GitHub, then in the Render dashboard choose **New → Blueprint**
    and select the repo. Render reads [`render.yaml`](render.yaml).
-2. Create the database — a free, no-card, persistent option is
-   [Aiven free MySQL](https://aiven.io) (real managed MySQL 8). Note the **host, port,
-   database, user and password**, and download the project's **CA certificate** (`ca.pem`).
+2. Create the database — a free, no-card, no-expiry option is
+   [TiDB Cloud Starter](https://tidbcloud.com) (MySQL-protocol compatible). In the TiDB
+   console, create a database (e.g. `destinyschools`), then open **Connect** to copy the
+   **host**, **port** (`4000`), **user** (it carries an instance prefix, e.g.
+   `xxxxxx.root`) and **password**, and download the **CA certificate** (`ca.pem`).
 3. Fill the `sync: false` secrets when prompted:
    - `APP_URL` — `https://<your-service>.onrender.com`
    - `APP_KEY` — from `php artisan key:generate --show` (paste the `base64:...` value;
